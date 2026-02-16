@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Centro de soporte TI - Austral Lens</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+      }
+      .animate-bounce {
+        animation: bounce 2s infinite;
+      }
+    </style>
+    <script defer type="module">
+      const ticketOptions = [
+        { id: 1, imagen: "./Ticket01.jpg", titulo: "Ticket 01", descripcion: "Elige el ticket 01 cuando..." },
+        { id: 2, imagen: "./Ticket02.png", titulo: "Ticket 02", descripcion: "Elige el ticket 02 cuando..." },
+        { id: 3, imagen: "./Ticket03.png", titulo: "Ticket 03", descripcion: "Elige el ticket 03 cuando..." },
+        { id: 4, imagen: "./well.jpg", titulo: "Ticket 04", descripcion: "Elige el ticket 04 cuando..." },
+      ];
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const ticketContainer = document.getElementById("ticket-container");
+        const misTickets = document.getElementById("mis-tickets");
+        const modal = document.getElementById("modal");
+        const modalContent = document.getElementById("modal-content");
+
+        function renderTickets() {
+          ticketContainer.innerHTML = "";
+          ticketOptions.forEach((t) => {
+            const card = document.createElement("div");
+            card.className =
+              "bg-white border border-sky-200 rounded-xl shadow-lg overflow-hidden flex flex-col w-[264px] h-[305px] hover:shadow-xl transition-transform duration-300 hover:scale-105";
+
+            card.innerHTML = `
+              <img src="${t.imagen}" alt="${t.titulo}" class="w-full h-28 object-cover" />
+              <div class="p-5 flex flex-col justify-between flex-grow">
+                <h3 class="text-2xl font-bold text-sky-700 border-b-2 border-sky-400 pb-2">${t.titulo}</h3>
+                <p class="text-gray-600 mb-3 text-sm">${t.descripcion}</p>
+                <button class="mt-auto px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg transition-colors">Seleccionar Ticket</button>
+              </div>
+            `;
+
+            card.querySelector("button").addEventListener("click", (e) => {
+              e.stopPropagation();
+              showForm(t);
+            });
+
+            ticketContainer.appendChild(card);
+          });
+        }
+
+        function showForm(ticket) {
+          const fechaHora = new Date().toLocaleString();
+          modal.classList.remove("hidden");
+          modalContent.innerHTML = `
+            <div class="bg-white border border-sky-200 rounded-2xl shadow-2xl p-12 max-w-3xl w-full">
+              <h3 class="text-3xl font-bold mb-8 text-sky-700 border-b-4 border-sky-400 pb-2">${ticket.titulo}</h3>
+              <form id="ticket-form" class="space-y-6">
+                <div>
+                  <p class="text-sm text-sky-700"><strong>Sede:</strong> Austral Lens - Bogotá</p>
+                  <p class="text-sm text-sky-700"><strong>Número de identificación:</strong> 123456789</p>
+                  <p class="text-sm text-sky-700"><strong>Fecha y hora:</strong> ${fechaHora}</p>
+                  <p class="text-sm text-sky-700"><strong>Email:</strong> usuario@ejemplo.com</p>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold text-sky-700">Descripción</label>
+                  <textarea name="descripcion" class="w-full px-3 py-2 border border-sky-300 rounded-lg focus:ring-2 focus:ring-sky-400 focus:outline-none" required></textarea>
+                </div>
+                <div>
+                  <button type="button" class="w-full bg-sky-500 hover:bg-sky-600 text-white px-6 py-3 rounded-lg transition-transform hover:scale-105">Agregar Foto o Vídeo</button>
+                </div>
+                <div class="flex justify-end space-x-3">
+                  <button type="submit" class="bg-gray-500 hover:bg-sky-600 text-white px-6 py-3 rounded-lg transition-transform hover:scale-105">Crear Ticket</button>
+                  <button type="button" id="cancelar" class="bg-gray-400 text-white px-6 py-3 rounded-lg hover:bg-sky-600">Cancelar</button>
+                </div>
+              </form>
+            </div>
+          `;
+
+          document.getElementById("ticket-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const nuevoTicket = {
+              titulo: ticket.titulo,
+              descripcion: formData.get("descripcion"),
+            };
+            addTicket(nuevoTicket);
+            closeModal();
+          });
+
+          document.getElementById("cancelar").addEventListener("click", () => {
+            closeModal();
+          });
+        }
+
+        function addTicket(ticket) {
+          const placeholder = misTickets.querySelector("li");
+          if (placeholder) placeholder.remove();
+
+          const li = document.createElement("li");
+          li.className = "bg-white border border-sky-200 shadow rounded p-4";
+          li.innerHTML = `<strong class="text-lg text-sky-700">${ticket.titulo}</strong><p class="text-gray-700">${ticket.descripcion}</p>`;
+          misTickets.appendChild(li);
+        }
+
+        function closeModal() {
+          modal.classList.add("hidden");
+          modalContent.innerHTML = "";
+        }
+
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) {
+            closeModal();
+          }
+        });
+
+        renderTickets();
+      });
+    </script>
+  </head>
+  <body class="bg-sky-100 min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <nav class="bg-gradient-to-r from-sky-400 to-sky-600 text-white p-4 flex justify-between shadow-md">
+      <span class="font-bold">Logo-Austral</span>
+      <div>
+      <a href="mi_perfil.html" class="mr-4 font-medium hover:underline hover:text-sky-200 transition">
+      Mi perfil
+      </a>
+        <button class="hover:underline">Cerrar sesión</button>
+      </div>
+    </nav>
+
+    <!-- Bienvenida -->
+    <header class="p-6 text-center">
+      <h1 class="text-2xl font-bold text-sky-700 border-b-4 border-sky-400 inline-block pb-1">Bienvenido @nombre del usuario!</h1>
+      <p class="text-gray-600">Estamos trabajando en ayudarte en tu soporte</p>
+    </header>
+
+    <!-- Realizar Ticket -->
+    <section class="px-6 md:px-16 py-6">
+      <h2 class="text-xl font-semibold text-sky-700 border-b-4 border-sky-400 inline-block pb-1 mb-6">Realizar Ticket</h2>
+      <div id="ticket-container" class="flex flex-wrap gap-12 justify-center">
+        <!-- Cards generadas por JS -->
+      </div>
+    </section>
+
+    <!-- Mis Tickets -->
+    <section class="px-6 md:px-16 py-6">
+      <h2 class="text-xl font-semibold text-sky-700 border-b-4 border-sky-400 inline-block pb-1 mb-4">Mis Tickets</h2>
+      <ul id="mis-tickets" class="space-y-3 text-gray-700">
+        <li class="text-gray-500">Aún no hay nada para mostrar</li>
+      </ul>
+    </section>
+
+    <!-- Modal -->
+    <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div id="modal-content"></div>
+    </div>
+
+    <!-- Footer -->
+<footer class="bg-gradient-to-r from-sky-400 to-sky-600 text-white mt-12">
+  <div class="max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+    
+    <!-- Instagram -->
+    <div>
+      <h2 class="text-lg font-semibold border-b-2 border-sky-200 pb-2 mb-4">Instagram</h2>
+      <!-- SnapWidget -->
+      <script src="https://snapwidget.com/js/snapwidget.js"></script>
+      <iframe src="https://snapwidget.com/embed/748872" 
+              class="snapwidget-widget w-full h-64 rounded-lg shadow-md" 
+              allowtransparency="true" frameborder="0" scrolling="no">
+      </iframe>
+    </div>
+
+    <!-- Acceso Rápido -->
+    <div>
+  <h2 class="text-lg font-semibold border-b-2 border-sky-200 pb-2 mb-4">Acceso Rápido</h2>
+  <div class="space-y-2 text-sm">
+    <p>B.I.G. Norm® de Rodenstock</p>
+    <p>VIVIT - Night & Day technology</p>
+    <p>Soluciones Digitales - Talla Digital Personalizada</p>
+    <p>ColorMatic® 3</p>
+    <p>Neochromes - Lentes fotosensibles</p>
+    <p>Blue Balance - Filtro luz azul</p>
+    <p>Sunbalance Next - Lentes fotosensibles</p>
+    <p>HEV Tech - Filtro luz azul</p>
+    <p>Lentes Transitions - Lentes fotocromáticos</p>
+    <p>Lentes Nupolar - Lentes polarizados</p>
+  </div>
+</div>
+
+    <!-- Redes Sociales -->
+    <div>
+      <h2 class="text-lg font-semibold border-b-2 border-sky-200 pb-2 mb-4">Redes Sociales</h2>
+      <div class="flex space-x-4 mb-4">
+        <a href="https://www.facebook.com/australlens/" target="_blank" class="hover:text-sky-200">
+          <i class="fab fa-facebook-f text-2xl"></i>
+        </a>
+        <a href="https://www.instagram.com/australlens/" target="_blank" class="hover:text-sky-200">
+          <i class="fab fa-instagram text-2xl"></i>
+        </a>
+        <a href="https://www.linkedin.com/company/austral-lens-colombia" target="_blank" class="hover:text-sky-200">
+          <i class="fab fa-linkedin-in text-2xl"></i>
+        </a>
+        <a href="https://www.youtube.com/@australlens" target="_blank" class="hover:text-sky-200">
+          <i class="fab fa-youtube text-2xl"></i>
+        </a>
+      </div>
+      <ul class="space-y-2 text-sm">
+        <li>
+  <h3 class="font-semibold">Sucursales</h3>
+  <p class="leading-relaxed">
+    Bogotá, Medellín, Barranquilla, Cali, Bucaramanga, Chía, Tunja, Rionegro, Cúcuta, Neiva, Pereira, Manizales
+  </p>
+  <p class="hover:underline">Distribuidores Oficiales</p>
+</li>
+        <li>
+          <h3 class="font-semibold">E-mail</h3>
+          <p><a href="mailto:info@australlens.com" class="hover:underline">info@australlens.com</a></p>
+        </li>
+        <li>
+          <h3 class="font-semibold">Teléfono</h3>
+          <p>(+57) <a href="tel:6015145827" class="hover:underline">6015145827</a></p>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Copyright -->
+  <div class="bg-sky-700 text-center text-sm py-4">
+    &copy; Austral Lens Colombia. Laboratorio Óptico. Todos los derechos reservados. 
+  </div>
+</footer>
+
+  </body>
+</html>
